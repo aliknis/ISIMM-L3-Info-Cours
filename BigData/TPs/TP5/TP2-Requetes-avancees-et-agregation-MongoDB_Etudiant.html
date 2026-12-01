@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="TP 2 MongoDB : requêtes avancées et pipelines d'agrégation."
+    />
+    <title>TP 2 — Requêtes avancées et agrégation MongoDB</title>
+    <style>
+      :root {
+        --ink: #172033;
+        --muted: #5b6577;
+        --bg: #f5f7fb;
+        --paper: #fff;
+        --line: #dfe5ef;
+        --green: #00684a;
+        --green2: #e6f5ef;
+        --blue: #2458a6;
+        --blue2: #edf4ff;
+        --orange: #8a4b08;
+        --orange2: #fff4e5;
+        --red: #a12b2b;
+        --shadow: 0 8px 26px rgba(22, 35, 58, 0.07);
+        --code: #111827;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.68 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      a:hover {
+        color: var(--green);
+      }
+      .hero {
+        background: linear-gradient(125deg, #092f27, #00684a 60%, #15856a);
+        color: #fff;
+        padding: 54px 22px 44px;
+      }
+      .hero-inner,
+      .layout {
+        max-width: 1160px;
+        margin: auto;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #bce8d8;
+      }
+      .hero h1 {
+        font-size: clamp(2rem, 5vw, 3.6rem);
+        line-height: 1.08;
+        margin: 0.5rem 0 1rem;
+        max-width: 850px;
+      }
+      .hero p {
+        max-width: 780px;
+        color: #e2f4ed;
+        font-size: 1.08rem;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 24px;
+      }
+      .chip {
+        border: 1px solid #ffffff55;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.85rem;
+        color: #f3fffa;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 245px minmax(0, 1fr);
+        gap: 28px;
+        padding: 30px 18px 70px;
+      }
+      .toc {
+        position: sticky;
+        top: 16px;
+        align-self: start;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+      }
+      .toc strong {
+        display: block;
+        margin-bottom: 8px;
+      }
+      .toc a {
+        display: block;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 0.91rem;
+        padding: 5px 0;
+      }
+      .toc a:hover {
+        color: var(--green);
+      }
+      main {
+        min-width: 0;
+      }
+      .panel,
+      section {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(20px, 3vw, 34px);
+        margin-bottom: 22px;
+        box-shadow: var(--shadow);
+      }
+      section h2 {
+        margin: 0 0 14px;
+        font-size: 1.65rem;
+        line-height: 1.25;
+      }
+      section h3 {
+        margin-top: 27px;
+        font-size: 1.18rem;
+      }
+      p {
+        margin: 0.6rem 0 1rem;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      .lead {
+        font-size: 1.08rem;
+        color: var(--muted);
+      }
+      .outcomes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .outcome {
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 15px;
+      }
+      .outcome b {
+        display: block;
+        color: var(--green);
+      }
+      .callout {
+        border-left: 4px solid var(--blue);
+        background: var(--blue2);
+        padding: 13px 16px;
+        border-radius: 0 10px 10px 0;
+        margin: 18px 0;
+      }
+      .warning {
+        border-left-color: #d97706;
+        background: var(--orange2);
+      }
+      .success {
+        border-left-color: var(--green);
+        background: var(--green2);
+      }
+      .danger {
+        border-left-color: var(--red);
+        background: #fff0f0;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.91em;
+        background: #eef1f6;
+        padding: 0.12em 0.35em;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      pre {
+        position: relative;
+        background: var(--code);
+        color: #e5edf7;
+        padding: 18px;
+        border-radius: 12px;
+        overflow: auto;
+        line-height: 1.55;
+        font-size: 0.9rem;
+        margin: 12px 0 18px;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+        white-space: pre;
+      }
+      .label {
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .step {
+        display: flex;
+        gap: 13px;
+        margin: 18px 0;
+      }
+      .num {
+        flex: 0 0 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--green);
+        color: #fff;
+        font-weight: 800;
+      }
+      .step-body {
+        min-width: 0;
+        flex: 1;
+      }
+      .step-body h3 {
+        margin: 2px 0 6px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12px 0 18px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 12px;
+      }
+      th {
+        background: #f1f5f9;
+        font-size: 0.9rem;
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 0.78rem;
+        font-weight: 750;
+        background: var(--green2);
+        color: var(--green);
+      }
+      details {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin: 12px 0;
+        padding: 12px 15px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 750;
+      }
+      details[open] summary {
+        margin-bottom: 12px;
+      }
+      .task {
+        border: 1px dashed #b6c2d4;
+        border-radius: 12px;
+        padding: 17px;
+        margin: 14px 0;
+        background: #fbfcff;
+      }
+      .task h4 {
+        margin: 0 0 8px;
+      }
+      .checklist label {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        margin: 9px 0;
+      }
+      .checklist input {
+        margin-top: 6px;
+        accent-color: var(--green);
+      }
+      .mini {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .footer {
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-align: center;
+        padding: 24px;
+      }
+      .kbd {
+        font-family: ui-monospace, monospace;
+        background: #e8edf5;
+        border: 1px solid #d3dbe8;
+        border-radius: 5px;
+        padding: 1px 5px;
+      }
+      .progress {
+        height: 6px;
+        background: #e5eaf1;
+        border-radius: 99px;
+        overflow: hidden;
+        margin: 14px 0;
+      }
+      .progress span {
+        display: block;
+        width: 25%;
+        height: 100%;
+        background: #2d9b79;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .toc {
+          position: static;
+          max-height: none;
+        }
+        .toc nav {
+          columns: 2;
+        }
+        .outcomes {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding-top: 38px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 11pt;
+        }
+        .hero {
+          padding: 24px;
+          background: #00684a !important;
+          print-color-adjust: exact;
+        }
+        .layout {
+          display: block;
+          padding: 12px;
+        }
+        .toc {
+          display: none;
+        }
+        .panel,
+        section {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+        details {
+          break-inside: avoid;
+        }
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .footer {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow">Bases de données NoSQL · Travaux pratiques</div>
+        <h1>TP 2 — Requêtes avancées et agrégation MongoDB</h1>
+        <p>
+          Interroger des documents avec des critères combinés, manipuler des
+          tableaux et des sous-documents, puis construire des pipelines
+          d’agrégation pour calculer des statistiques utiles.
+        </p>
+        <div class="chips">
+          <span class="chip">Durée indicative : 3 h</span
+          ><span class="chip">Niveau : intermédiaire</span
+          ><span class="chip">Outil : mongosh</span
+          ><span class="chip">Prérequis : TP1</span>
+        </div>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="toc">
+        <strong>Sommaire</strong>
+        <nav>
+          <a href="#objectifs">Objectifs</a
+          ><a href="#preparation">0. Préparation</a
+          ><a href="#rappels">1. Rappels et dataset</a
+          ><a href="#operateurs">2. Opérateurs avancés</a
+          ><a href="#tableaux">3. Tableaux et sous-documents</a
+          ><a href="#pipeline">4. Pipeline d’agrégation</a
+          ><a href="#stages">5. Étapes essentielles</a
+          ><a href="#combinaisons">6. Combiner les étapes</a
+          ><a href="#dates">7. Dates et calculs</a
+          ><a href="#exercices">8. Exercices</a
+          ><a href="#correction">Corrections</a
+          ><a href="#depannage">Dépannage</a
+          ><a href="#ressources">Ressources</a>
+        </nav>
+      </aside>
+      <main>
+        <section id="objectifs">
+          <h2>Objectifs pédagogiques</h2>
+          <p class="lead">
+            À la fin de ce TP, vous saurez écrire des requêtes plus expressives
+            et expliquer comment MongoDB transforme une collection avec un
+            pipeline d’agrégation.
+          </p>
+          <div class="outcomes">
+            <div class="outcome">
+              <b>Filtrer précisément</b>Combiner opérateurs logiques,
+              comparaisons, existence et types.
+            </div>
+            <div class="outcome">
+              <b>Lire des structures imbriquées</b>Interroger les tableaux et
+              les sous-documents.
+            </div>
+            <div class="outcome">
+              <b>Agréger</b>Regrouper des documents, compter, calculer des
+              sommes et des moyennes.
+            </div>
+            <div class="outcome">
+              <b>Construire un pipeline</b>Enchaîner filtrage, projection, tri,
+              regroupement et dépliage de tableaux.
+            </div>
+          </div>
+          <h3>Livrables attendus</h3>
+          <ul>
+            <li>Les commandes et les résultats observés.</li>
+            <li>
+              Les réponses aux exercices avec une phrase d’explication par
+              requête.
+            </li>
+            <li>
+              Une courte comparaison entre <code>find()</code> et
+              <code>aggregate()</code>.
+            </li>
+          </ul>
+          <div class="callout">
+            <b>Conseil pédagogique :</b> ne mémorisez pas seulement les
+            opérateurs. Pour chaque pipeline, demandez-vous : « Quelle est la
+            forme des documents à l’entrée de cette étape, et quelle est leur
+            forme à la sortie ? »
+          </div>
+        </section>
+
+        <section id="preparation">
+          <h2>0. Préparation de l’environnement</h2>
+          <p>
+            Ce TP utilise une collection de commandes de vente. Elle contient
+            des clients, des articles, des quantités, des prix et des statuts.
+            Les exemples peuvent être exécutés dans <code>mongosh</code> sur une
+            instance locale ou sur l’environnement de cours.
+          </p>
+          <pre><code>use boutique_tp2</code></pre>
+          <p>
+            Pour repartir d’un jeu de données propre, vous pouvez vider
+            uniquement la collection de ce TP puis la remplir à nouveau. Cette
+            commande supprime les documents existants de
+            <code>commandes</code> dans la base <code>boutique_tp2</code> ;
+            vérifiez la base active avant de l’exécuter.
+          </p>
+          <pre><code>db
+db.commandes.deleteMany({})</code></pre>
+          <div class="callout warning">
+            <b>Attention :</b> la commande ci-dessus est fournie uniquement pour
+            réinitialiser la collection pédagogique dédiée. Ne l’exécutez pas
+            dans une base partagée ou de production.
+          </div>
+        </section>
+
+        <section id="rappels">
+          <h2>1. Rappels et jeu de données</h2>
+          <h3>1.1. Insérer le jeu de données</h3>
+          <pre><code>db.commandes.insertMany([
+  {
+    numero: "C-1001",
+    client: { nom: "Amel", ville: "Tunis" },
+    date: ISODate("2026-01-10T10:15:00Z"),
+    statut: "livree",
+    articles: [
+      { produit: "Clavier", categorie: "informatique", quantite: 2, prix: 45 },
+      { produit: "Souris", categorie: "informatique", quantite: 1, prix: 25 }
+    ],
+    paiement: { methode: "carte", remise: 0 }
+  },
+  {
+    numero: "C-1002",
+    client: { nom: "Yassine", ville: "Sfax" },
+    date: ISODate("2026-01-12T14:30:00Z"),
+    statut: "en_cours",
+    articles: [
+      { produit: "Écran", categorie: "informatique", quantite: 1, prix: 620 },
+      { produit: "Câble HDMI", categorie: "accessoires", quantite: 2, prix: 18 }
+    ],
+    paiement: { methode: "virement", remise: 10 }
+  },
+  {
+    numero: "C-1003",
+    client: { nom: "Ines", ville: "Tunis" },
+    date: ISODate("2026-02-03T09:00:00Z"),
+    statut: "livree",
+    articles: [
+      { produit: "Livre MongoDB", categorie: "livre", quantite: 3, prix: 35 }
+    ],
+    paiement: { methode: "carte", remise: 5 }
+  },
+  {
+    numero: "C-1004",
+    client: { nom: "Sami", ville: "Sousse" },
+    date: ISODate("2026-02-15T16:45:00Z"),
+    statut: "annulee",
+    articles: [
+      { produit: "Casque", categorie: "informatique", quantite: 1, prix: 180 }
+    ],
+    paiement: { methode: "especes", remise: 0 }
+  },
+  {
+    numero: "C-1005",
+    client: { nom: "Amel", ville: "Tunis" },
+    date: ISODate("2026-03-01T11:20:00Z"),
+    statut: "livree",
+    articles: [
+      { produit: "Souris", categorie: "informatique", quantite: 2, prix: 25 },
+      { produit: "Tapis souris", categorie: "accessoires", quantite: 2, prix: 12 }
+    ],
+    paiement: { methode: "carte", remise: 8 }
+  },
+  {
+    numero: "C-1006",
+    client: { nom: "Mourad", ville: "Sfax" },
+    date: ISODate("2026-03-11T08:10:00Z"),
+    statut: "en_cours",
+    articles: [
+      { produit: "Livre MongoDB", categorie: "livre", quantite: 1, prix: 35 },
+      { produit: "Clavier", categorie: "informatique", quantite: 1, prix: 45 }
+    ],
+    paiement: { methode: "carte", remise: 0 }
+  }
+])</code></pre>
+          <p>Vérifiez que les six commandes ont été insérées :</p>
+          <pre><code>db.commandes.countDocuments({})
+db.commandes.find({}, { _id: 0, numero: 1, statut: 1 })</code></pre>
+          <h3>1.2. Comprendre le schéma</h3>
+          <ul>
+            <li><code>client</code> est un sous-document.</li>
+            <li><code>articles</code> est un tableau de sous-documents.</li>
+            <li>
+              <code>paiement</code> est un sous-document contenant la méthode et
+              la remise.
+            </li>
+            <li>
+              <code>date</code> est une date BSON créée avec
+              <code>ISODate()</code>.
+            </li>
+          </ul>
+          <div class="task">
+            <h4>Question de compréhension</h4>
+            <p>
+              Expliquez pourquoi une commande contient un tableau
+              <code>articles</code> plutôt qu’un seul champ
+              <code>produit</code>. Donnez un avantage et une limite de cette
+              structure.
+            </p>
+          </div>
+        </section>
+
+        <section id="operateurs">
+          <h2>2. Opérateurs de requête avancés</h2>
+          <h3>2.1. Opérateurs logiques</h3>
+          <p>
+            Dans un filtre, plusieurs champs simples impliquent un ET logique.
+            Les opérateurs explicites permettent d’exprimer des conditions plus
+            complexes.
+          </p>
+          <pre><code>// Commandes livrées à Tunis
+db.commandes.find({
+  statut: "livree",
+  "client.ville": "Tunis"
+})
+
+// Commandes livrées OU annulées
+db.commandes.find({
+  $or: [
+    { statut: "livree" },
+    { statut: "annulee" }
+  ]
+})
+
+// Commandes ni annulées ni en cours
+db.commandes.find({
+  statut: { $nin: ["annulee", "en_cours"] }
+})</code></pre>
+          <p>
+            Les opérateurs logiques courants sont <code>$and</code>,
+            <code>$or</code>, <code>$nor</code> et <code>$not</code>. Il est
+            souvent inutile d’écrire <code>$and</code> lorsque plusieurs
+            conditions ordinaires peuvent simplement être placées dans le même
+            objet.
+          </p>
+          <h3>2.2. Existence et type</h3>
+          <pre><code>// Documents contenant un champ "paiement.remise"
+db.commandes.find({ "paiement.remise": { $exists: true } })
+
+// Documents dont le champ "date" est une date BSON
+db.commandes.find({ date: { $type: "date" } })</code></pre>
+          <p>
+            <code>$exists: true</code> vérifie la présence du champ, pas le fait
+            que sa valeur soit non nulle. <code>$type</code> permet de vérifier
+            le type BSON d’un champ.
+          </p>
+          <h3>2.3. Rechercher dans une chaîne</h3>
+          <pre><code>// Les clients dont le nom commence par "Am"
+db.commandes.find({
+  "client.nom": /^Am/
+})</code></pre>
+          <p>
+            Cette expression régulière est sensible à la casse par défaut. Les
+            expressions régulières peuvent être utiles, mais un filtre sur un
+            préfixe ou une recherche textuelle doivent être choisis selon le
+            besoin et les index disponibles.
+          </p>
+          <h3>2.4. Compter sans charger tous les documents</h3>
+          <pre><code>// Nombre total de commandes
+db.commandes.countDocuments({})
+
+// Nombre de commandes livrées
+db.commandes.countDocuments({ statut: "livree" })</code></pre>
+          <div class="task">
+            <h4>Mini-exercice</h4>
+            <ol>
+              <li>Comptez les commandes de Tunis.</li>
+              <li>
+                Comptez les commandes dont le statut est « en_cours » ou «
+                annulee ».
+              </li>
+              <li>
+                Affichez les commandes dont la date existe et dont le paiement
+                se fait par carte.
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="tableaux">
+          <h2>3. Interroger les tableaux et sous-documents</h2>
+          <h3>3.1. Accéder à un champ imbriqué</h3>
+          <p>
+            La notation par points permet de filtrer sur un champ situé dans un
+            sous-document. Le nom du chemin doit être placé entre guillemets.
+          </p>
+          <pre><code>db.commandes.find({ "client.ville": "Sfax" })
+db.commandes.find({ "paiement.methode": "carte" })</code></pre>
+          <h3>3.2. Rechercher une valeur dans un tableau</h3>
+          <p>
+            Pour un tableau de valeurs simples, MongoDB peut trouver un document
+            si l’un des éléments correspond.
+          </p>
+          <pre><code>// Exemple de structure avec des étiquettes
+db.exemples.insertOne({ nom: "Cours NoSQL", tags: ["mongodb", "nosql", "bd"] })
+
+db.exemples.find({ tags: "mongodb" })</code></pre>
+          <h3>3.3. Rechercher dans un tableau de sous-documents</h3>
+          <pre><code>// Commandes contenant au moins un article de catégorie "livre"
+db.commandes.find({ "articles.categorie": "livre" })
+
+// Commandes contenant un article dont le prix est supérieur à 100
+db.commandes.find({ "articles.prix": { $gt: 100 } })</code></pre>
+          <p>
+            Attention : lorsque plusieurs critères doivent concerner
+            <b>le même élément</b> du tableau, utilisez <code>$elemMatch</code>.
+          </p>
+          <pre><code>// Un même article doit être de catégorie informatique ET coûter plus de 100
+db.commandes.find({
+  articles: {
+    $elemMatch: {
+      categorie: "informatique",
+      prix: { $gt: 100 }
+    }
+  }
+})</code></pre>
+          <p>
+            Sans <code>$elemMatch</code>, des critères distincts sur des chemins
+            de tableau peuvent être satisfaits par des éléments différents du
+            même tableau. <code>$elemMatch</code> impose qu’un même élément
+            satisfasse les critères spécifiés.
+          </p>
+          <h3>3.4. Rechercher plusieurs valeurs</h3>
+          <pre><code>// Le tableau doit contenir les deux valeurs
+db.exemples.find({ tags: { $all: ["mongodb", "nosql"] } })
+
+// Le tableau doit contenir exactement ces deux éléments, dans cet ordre
+db.exemples.find({ tags: ["mongodb", "nosql"] })</code></pre>
+          <p>
+            <code>$all</code> vérifie la présence de toutes les valeurs, sans
+            imposer cet ordre. L’égalité directe avec un tableau compare la
+            structure du tableau ; elle est donc plus stricte.
+          </p>
+        </section>
+
+        <section id="pipeline">
+          <h2>4. Comprendre le pipeline d’agrégation</h2>
+          <p>
+            <code>find()</code> est adapté à la recherche de documents.
+            <code>aggregate()</code> permet de transformer les documents à
+            travers plusieurs étapes : filtrer, projeter des champs, regrouper,
+            calculer, trier et déplier des tableaux.
+          </p>
+          <h3>4.1. Une chaîne d’étapes</h3>
+          <pre><code>db.commandes.aggregate([
+  { $match: { statut: "livree" } },
+  { $group: { _id: "$client.ville", nombreCommandes: { $sum: 1 } } },
+  { $sort: { nombreCommandes: -1 } }
+])</code></pre>
+          <p>
+            Ce pipeline sélectionne les commandes livrées, les regroupe par
+            ville, compte les commandes de chaque ville, puis trie les groupes
+            par nombre décroissant.
+          </p>
+          <div class="callout success">
+            <b>Image mentale :</b> imaginez les documents qui passent dans une
+            chaîne de traitement. Chaque étape reçoit les résultats de l’étape
+            précédente et produit une nouvelle série de documents.
+          </div>
+          <h3>4.2. La syntaxe générale</h3>
+          <pre><code>db.nomCollection.aggregate([
+  { etape1: { /* paramètres */ } },
+  { etape2: { /* paramètres */ } },
+  { etape3: { /* paramètres */ } }
+])</code></pre>
+          <p>
+            Le pipeline est un tableau d’étapes. Chaque étape est généralement
+            un document contenant un opérateur d’agrégation, par exemple
+            <code>$match</code> ou <code>$group</code>. L’ordre des étapes
+            compte : regrouper avant de filtrer n’est pas toujours équivalent à
+            filtrer avant de regrouper.
+          </p>
+        </section>
+
+        <section id="stages">
+          <h2>5. Les étapes essentielles</h2>
+          <h3>5.1. $match — filtrer</h3>
+          <p>
+            <code>$match</code> garde les documents qui satisfont un filtre,
+            selon une syntaxe proche de celle de <code>find()</code>.
+          </p>
+          <pre><code>db.commandes.aggregate([
+  { $match: { statut: "livree" } }
+])</code></pre>
+          <p>
+            Placez un filtre tôt dans le pipeline lorsqu’il est possible de
+            réduire les documents traités. Le moteur peut optimiser certains
+            pipelines, mais une étape logique claire aide aussi à comprendre la
+            requête.
+          </p>
+          <h3>5.2. $project — choisir et calculer des champs</h3>
+          <p>
+            <code>$project</code> contrôle la forme des documents qui passent à
+            l’étape suivante. Il peut inclure ou exclure des champs, renommer un
+            champ et calculer une expression.
+          </p>
+          <pre><code>db.commandes.aggregate([
+  {
+    $project: {
+      _id: 0,
+      numero: 1,
+      client: "$client.nom",
+      ville: "$client.ville",
+      statut: 1
+    }
+  }
+])</code></pre>
+          <p>
+            La syntaxe <code>"$client.nom"</code> signifie « lire la valeur du
+            champ client.nom ». Le préfixe <code>$</code> est essentiel
+            lorsqu’on référence un champ dans une expression d’agrégation.
+          </p>
+          <h3>5.3. $group — regrouper et calculer</h3>
+          <p>
+            <code>$group</code> rassemble les documents selon une clé
+            <code>_id</code> et calcule des valeurs pour chaque groupe. La clé
+            peut être un champ ou une expression.
+          </p>
+          <pre><code>// Compter les commandes par statut
+db.commandes.aggregate([
+  {
+    $group: {
+      _id: "$statut",
+      nombre: { $sum: 1 }
+    }
+  }
+])</code></pre>
+          <p>
+            Dans un groupe, <code>_id</code> représente la clé de regroupement.
+            Ici, chaque statut forme un groupe. <code>$sum: 1</code> ajoute 1
+            pour chaque document, donc compte les documents.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Accumulateur</th>
+                  <th>Utilité</th>
+                  <th>Exemple</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>$sum</code></td>
+                  <td>Somme ou comptage</td>
+                  <td><code>{ $sum: "$quantite" }</code></td>
+                </tr>
+                <tr>
+                  <td><code>$avg</code></td>
+                  <td>Moyenne</td>
+                  <td><code>{ $avg: "$montant" }</code></td>
+                </tr>
+                <tr>
+                  <td><code>$min</code></td>
+                  <td>Minimum</td>
+                  <td><code>{ $min: "$montant" }</code></td>
+                </tr>
+                <tr>
+                  <td><code>$max</code></td>
+                  <td>Maximum</td>
+                  <td><code>{ $max: "$montant" }</code></td>
+                </tr>
+                <tr>
+                  <td><code>$push</code></td>
+                  <td>Collecter des valeurs dans un tableau</td>
+                  <td><code>{ $push: "$numero" }</code></td>
+                </tr>
+                <tr>
+                  <td><code>$addToSet</code></td>
+                  <td>Collecter des valeurs uniques dans un tableau</td>
+                  <td><code>{ $addToSet: "$client.ville" }</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>5.4. $sort — trier les résultats</h3>
+          <pre><code>db.commandes.aggregate([
+  { $group: { _id: "$statut", nombre: { $sum: 1 } } },
+  { $sort: { nombre: -1, _id: 1 } }
+])</code></pre>
+          <p>
+            Le tri porte ici sur les documents produits par le regroupement, et
+            non sur les commandes initiales.
+          </p>
+          <h3>5.5. $limit et $skip — limiter et ignorer</h3>
+          <pre><code>// Les trois premières commandes après tri
+db.commandes.aggregate([
+  { $sort: { date: -1 } },
+  { $limit: 3 }
+])
+
+// Ignorer les deux premières, puis afficher les trois suivantes
+db.commandes.aggregate([
+  { $sort: { date: 1 } },
+  { $skip: 2 },
+  { $limit: 3 }
+])</code></pre>
+          <p>
+            Utilisez un tri déterministe avant la pagination. Si plusieurs
+            documents ont la même valeur de tri, ajoutez un critère unique,
+            comme <code>_id</code>, pour stabiliser l’ordre.
+          </p>
+          <h3>
+            5.6. $unwind — transformer chaque élément du tableau en document
+          </h3>
+          <p>
+            <code>$unwind</code> produit un document de sortie pour chaque
+            élément du tableau ciblé. Une commande avec trois articles devient
+            trois documents intermédiaires.
+          </p>
+          <pre><code>db.commandes.aggregate([
+  { $unwind: "$articles" },
+  {
+    $project: {
+      _id: 0,
+      numero: 1,
+      client: "$client.nom",
+      produit: "$articles.produit",
+      quantite: "$articles.quantite",
+      prix: "$articles.prix"
+    }
+  }
+])</code></pre>
+          <p>
+            Après <code>$unwind</code>, le chemin <code>articles</code> désigne
+            un seul élément de tableau dans chaque document intermédiaire. C’est
+            très utile pour calculer des statistiques par produit.
+          </p>
+          <h3>5.7. $count — compter les documents à cette étape</h3>
+          <pre><code>db.commandes.aggregate([
+  { $match: { statut: "livree" } },
+  { $count: "totalCommandesLivrees" }
+])</code></pre>
+          <p>
+            Si aucun document ne passe le filtre, le pipeline ne produit pas de
+            document de comptage. À l’inverse, dans un <code>$group</code>,
+            <code>$sum: 1</code> compte les documents par groupe.
+          </p>
+        </section>
+
+        <section id="combinaisons">
+          <h2>6. Combiner les étapes pour répondre à une question métier</h2>
+          <h3>6.1. Nombre de commandes par ville</h3>
+          <pre><code>db.commandes.aggregate([
+  {
+    $group: {
+      _id: "$client.ville",
+      nombreCommandes: { $sum: 1 }
+    }
+  },
+  { $sort: { nombreCommandes: -1, _id: 1 } }
+])</code></pre>
+          <p>
+            La clé de regroupement est la ville. Le résultat contient un
+            document par ville avec le nombre de commandes associées.
+          </p>
+          <h3>6.2. Montant brut d’une commande</h3>
+          <p>
+            Le montant brut de chaque commande est la somme des prix multipliés
+            par les quantités de ses articles. Nous pouvons déplier le tableau
+            puis regrouper à nouveau par commande.
+          </p>
+          <pre><code>db.commandes.aggregate([
+  { $unwind: "$articles" },
+  {
+    $group: {
+      _id: "$numero",
+      client: { $first: "$client.nom" },
+      statut: { $first: "$statut" },
+      montantBrut: {
+        $sum: {
+          $multiply: ["$articles.prix", "$articles.quantite"]
+        }
+      }
+    }
+  },
+  { $sort: { montantBrut: -1 } }
+])</code></pre>
+          <p>
+            <code>$multiply</code> multiplie les valeurs numériques.
+            <code>$first</code> conserve la première valeur rencontrée pour le
+            groupe ; il convient ici car les champs client et statut sont
+            identiques pour tous les articles d’une même commande. Sans tri
+            préalable, ne comptez pas sur <code>$first</code> pour choisir une
+            valeur selon un ordre métier particulier.
+          </p>
+          <h3>6.3. Chiffre d’affaires brut par produit</h3>
+          <pre><code>db.commandes.aggregate([
+  { $match: { statut: "livree" } },
+  { $unwind: "$articles" },
+  {
+    $group: {
+      _id: "$articles.produit",
+      quantiteVendue: { $sum: "$articles.quantite" },
+      chiffreAffairesBrut: {
+        $sum: {
+          $multiply: ["$articles.prix", "$articles.quantite"]
+        }
+      }
+    }
+  },
+  { $sort: { chiffreAffairesBrut: -1 } }
+])</code></pre>
+          <p>
+            Ce calcul est un chiffre d’affaires brut calculé à partir des
+            articles des commandes livrées. Il ne déduit pas la remise portée au
+            niveau de la commande. Une règle de répartition des remises serait
+            nécessaire pour calculer un montant net par produit.
+          </p>
+          <h3>6.4. $addFields — ajouter un champ calculé</h3>
+          <p>
+            <code>$addFields</code> conserve les champs existants et ajoute ou
+            remplace les champs calculés. Il est pratique pour calculer une
+            valeur avant un regroupement.
+          </p>
+          <pre><code>db.commandes.aggregate([
+  { $unwind: "$articles" },
+  {
+    $addFields: {
+      montantLigne: {
+        $multiply: ["$articles.prix", "$articles.quantite"]
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      numero: 1,
+      produit: "$articles.produit",
+      montantLigne: 1
+    }
+  }
+])</code></pre>
+          <h3>6.5. $set et $unset dans un pipeline</h3>
+          <p>
+            Dans les pipelines d’agrégation, <code>$set</code> est un alias de
+            <code>$addFields</code> pour ajouter ou remplacer des champs dans
+            les documents de sortie du pipeline. Il ne modifie pas la collection
+            source à lui seul. <code>$unset</code> peut retirer des champs des
+            documents intermédiaires.
+          </p>
+          <div class="callout warning">
+            <b>À distinguer :</b> <code>db.collection.updateOne()</code> avec
+            <code>$set</code> modifie les données stockées. L’étape
+            <code>{$set: ...}</code> dans <code>aggregate()</code> transforme
+            les documents du résultat, sans écrire dans la collection source.
+          </div>
+        </section>
+
+        <section id="dates">
+          <h2>7. Dates, calculs et limites utiles</h2>
+          <h3>7.1. Filtrer sur une période</h3>
+          <p>
+            Les dates BSON se comparent avec les opérateurs usuels. Pour couvrir
+            une période, privilégiez souvent une borne de début incluse et une
+            borne de fin exclue.
+          </p>
+          <pre><code>// Commandes du mois de février 2026 (UTC)
+db.commandes.find({
+  date: {
+    $gte: ISODate("2026-02-01T00:00:00Z"),
+    $lt: ISODate("2026-03-01T00:00:00Z")
+  }
+})</code></pre>
+          <h3>7.2. Extraire le mois d’une date</h3>
+          <pre><code>db.commandes.aggregate([
+  {
+    $group: {
+      _id: { $month: "$date" },
+      nombreCommandes: { $sum: 1 }
+    }
+  },
+  { $sort: { _id: 1 } }
+])</code></pre>
+          <p>
+            <code>$month</code> extrait le mois selon le calendrier UTC par
+            défaut pour une date BSON. Pour des rapports sensibles au fuseau
+            horaire, étudiez l’option <code>timezone</code> des opérateurs de
+            date comme <code>$dateToString</code> ou les opérateurs date
+            appropriés.
+          </p>
+          <h3>7.3. Gérer les montants avec prudence</h3>
+          <p>
+            Les prix de ce TP sont des nombres simples pour faciliter
+            l’apprentissage. Dans une application financière, choisissez une
+            représentation numérique adaptée, souvent <code>Decimal128</code>,
+            et définissez clairement les règles d’arrondi, de devise, de taxe et
+            de remise.
+          </p>
+        </section>
+
+        <section id="exercices">
+          <h2>8. Exercices autonomes</h2>
+          <p>
+            Rédigez la requête, exécutez-la, puis expliquez brièvement les
+            étapes. Ne consultez les corrections qu’après avoir essayé.
+          </p>
+          <div class="task">
+            <h4>Exercice 1 — Filtres avancés</h4>
+            <ol>
+              <li>
+                Affichez les commandes dont le client habite à Sfax et dont le
+                statut n’est pas « annulee ».
+              </li>
+              <li>
+                Affichez les commandes qui contiennent au moins un article de
+                catégorie « informatique » coûtant plus de 100. Les deux
+                conditions doivent concerner le même article.
+              </li>
+              <li>
+                Affichez les commandes pour lesquelles le champ
+                <code>paiement.remise</code> existe et vaut au moins 5.
+              </li>
+              <li>Comptez les commandes livrées.</li>
+            </ol>
+          </div>
+          <div class="task">
+            <h4>Exercice 2 — Agrégation élémentaire</h4>
+            <ol>
+              <li>Calculez le nombre de commandes par statut.</li>
+              <li>
+                Calculez le nombre de commandes par ville, trié du plus grand au
+                plus petit.
+              </li>
+              <li>
+                Affichez les commandes livrées avec uniquement le numéro, la
+                ville et la date.
+              </li>
+              <li>
+                Affichez les trois commandes les plus récentes avec un ordre
+                stable.
+              </li>
+            </ol>
+          </div>
+          <div class="task">
+            <h4>Exercice 3 — Analyse des articles</h4>
+            <ol>
+              <li>
+                Dépliez <code>articles</code> et affichez un document par ligne
+                d’article, avec le numéro de commande, le produit et la
+                quantité.
+              </li>
+              <li>
+                Calculez la quantité totale vendue pour chaque produit, toutes
+                commandes confondues.
+              </li>
+              <li>
+                Calculez le chiffre d’affaires brut par produit en ne gardant
+                que les commandes livrées.
+              </li>
+              <li>
+                Identifiez le produit qui a généré le chiffre d’affaires brut le
+                plus élevé dans les commandes livrées.
+              </li>
+            </ol>
+          </div>
+          <div class="task">
+            <h4>Exercice 4 — Analyse métier</h4>
+            <ol>
+              <li>
+                Calculez le montant brut de chaque commande en tenant compte des
+                quantités.
+              </li>
+              <li>
+                Calculez le montant brut moyen des commandes, tous statuts
+                confondus.
+              </li>
+              <li>Calculez le nombre de commandes par méthode de paiement.</li>
+              <li>
+                Expliquez pourquoi la somme des montants bruts de toutes les
+                commandes n’est pas nécessairement le chiffre d’affaires
+                réellement encaissé.
+              </li>
+            </ol>
+          </div>
+          <div class="task">
+            <h4>Exercice 5 — Défi de synthèse</h4>
+            <p>
+              Le responsable souhaite un rapport sur les ventes livrées par
+              ville. Pour chaque ville, affichez le nombre de commandes livrées
+              et le montant brut total de leurs articles. Triez les villes par
+              montant décroissant.
+            </p>
+            <p>
+              <b>À rendre :</b> le pipeline complet, une explication de chaque
+              étape et une phrase précisant ce que le rapport ne prend pas en
+              compte.
+            </p>
+          </div>
+          <h3>Auto-évaluation</h3>
+          <div class="checklist">
+            <label
+              ><input type="checkbox" /> Je sais expliquer quand utiliser
+              <code>find()</code> ou <code>aggregate()</code>.</label
+            >
+            <label
+              ><input type="checkbox" /> Je sais filtrer dans un sous-document
+              et dans un tableau.</label
+            >
+            <label
+              ><input type="checkbox" /> Je comprends pourquoi
+              <code>$elemMatch</code> est parfois nécessaire.</label
+            >
+            <label
+              ><input type="checkbox" /> Je sais expliquer la différence entre
+              <code>$match</code>, <code>$project</code> et
+              <code>$group</code>.</label
+            >
+            <label
+              ><input type="checkbox" /> Je sais utiliser
+              <code>$unwind</code> pour calculer des statistiques par élément de
+              tableau.</label
+            >
+            <label
+              ><input type="checkbox" /> Je sais décrire les limites d’un
+              indicateur calculé.</label
+            >
+          </div>
+        </section>
+
+        <section id="depannage">
+          <h2>Dépannage et erreurs fréquentes</h2>
+          <details>
+            <summary>
+              Le résultat de $group contient un champ _id inattendu
+            </summary>
+            <p>
+              Dans <code>$group</code>, <code>_id</code> est la clé du groupe.
+              Si vous écrivez <code>_id: "$statut"</code>, vous obtenez un
+              groupe par statut. Si vous écrivez <code>_id: null</code>, vous
+              regroupez tous les documents en un seul groupe (s’il existe des
+              documents en entrée).
+            </p>
+          </details>
+          <details>
+            <summary>Mon calcul de montant est trop grand</summary>
+            <p>
+              Vérifiez si vous avez appliqué <code>$unwind</code> puis regroupé
+              au bon niveau. Une commande avec plusieurs articles apparaît
+              plusieurs fois après <code>$unwind</code> ; additionner une valeur
+              de commande répétée peut la compter plusieurs fois.
+            </p>
+          </details>
+          <details>
+            <summary>
+              Un filtre sur deux champs d’un tableau renvoie trop de résultats
+            </summary>
+            <p>
+              Si les deux conditions doivent être vraies pour le même élément,
+              utilisez <code>$elemMatch</code> plutôt que deux conditions
+              indépendantes sur les chemins du tableau.
+            </p>
+          </details>
+          <details>
+            <summary>Mon pipeline ne retourne aucun résultat</summary>
+            <p>
+              Exécutez chaque étape séparément, commencez par
+              <code>$match</code>, vérifiez les valeurs exactes des champs et
+              contrôlez la base active avec <code>db</code>.
+            </p>
+          </details>
+          <details>
+            <summary>Le total inclut des commandes annulées</summary>
+            <p>
+              Ajoutez un <code>$match</code> adapté avant le calcul. Les
+              indicateurs doivent refléter une règle métier explicitement
+              définie.
+            </p>
+          </details>
+        </section>
+
+        <section id="ressources">
+          <h2>Ressources officielles</h2>
+          <ul>
+            <li>
+              <a
+                href="https://www.mongodb.com/docs/manual/tutorial/query-documents/"
+                target="_blank"
+                rel="noopener"
+                >MongoDB Manual — Query Documents</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.mongodb.com/docs/manual/reference/operator/query/"
+                target="_blank"
+                rel="noopener"
+                >MongoDB Manual — Query and Projection Operators</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.mongodb.com/docs/manual/aggregation/"
+                target="_blank"
+                rel="noopener"
+                >MongoDB Manual — Aggregation</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://www.mongodb.com/docs/manual/reference/operator/aggregation-pipeline/"
+                target="_blank"
+                rel="noopener"
+                >MongoDB Manual — Aggregation Pipeline Stages</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://learn.mongodb.com/"
+                target="_blank"
+                rel="noopener"
+                >MongoDB University — cours et parcours d’apprentissage</a
+              >
+            </li>
+          </ul>
+          <div class="callout success">
+            <b>Transition vers le TP3 :</b> les requêtes deviennent plus simples
+            à écrire lorsqu’on comprend comment les documents sont structurés.
+            Le prochain TP se concentrera sur la modélisation : documents
+            imbriqués ou références, cardinalités, duplication contrôlée et
+            choix du schéma selon les accès.
+          </div>
+        </section>
+        <div class="footer">
+          TP 2 — Requêtes avancées et agrégation MongoDB · Support pédagogique
+          autonome.
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+Displaying TP2-Requetes-avancees-et-agregation-MongoDB_Etudiant.html.

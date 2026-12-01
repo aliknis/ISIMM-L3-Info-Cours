@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TP 1 MongoDB : installation, modèle documentaire, mongosh et opérations CRUD.">
+<title>TP 1 — Premiers pas avec MongoDB</title>
+<style>
+:root{--ink:#172033;--muted:#5b6577;--bg:#f5f7fb;--paper:#fff;--line:#dfe5ef;--green:#00684a;--green2:#e6f5ef;--blue:#2458a6;--blue2:#edf4ff;--orange:#8a4b08;--orange2:#fff4e5;--red:#a12b2b;--shadow:0 8px 26px rgba(22,35,58,.07);--code:#111827}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--blue);text-underline-offset:3px}a:hover{color:var(--green)}.hero{background:linear-gradient(125deg,#092f27,#00684a 60%,#15856a);color:#fff;padding:54px 22px 44px}.hero-inner,.layout{max-width:1160px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:800;color:#bce8d8}.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.08;margin:.5rem 0 1rem;max-width:850px}.hero p{max-width:780px;color:#e2f4ed;font-size:1.08rem}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.chip{border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;font-size:.85rem;color:#f3fffa}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:28px;padding:30px 18px 70px}.toc{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);max-height:calc(100vh - 32px);overflow:auto}.toc strong{display:block;margin-bottom:8px}.toc a{display:block;text-decoration:none;color:var(--muted);font-size:.91rem;padding:5px 0}.toc a:hover{color:var(--green)}main{min-width:0}.panel,section{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,34px);margin-bottom:22px;box-shadow:var(--shadow)}section h2{margin:0 0 14px;font-size:1.65rem;line-height:1.25}section h3{margin-top:27px;font-size:1.18rem}p{margin:.6rem 0 1rem}li{margin:.35rem 0}.lead{font-size:1.08rem;color:var(--muted)}.outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.outcome{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px 15px}.outcome b{display:block;color:var(--green)}.callout{border-left:4px solid var(--blue);background:var(--blue2);padding:13px 16px;border-radius:0 10px 10px 0;margin:18px 0}.warning{border-left-color:#d97706;background:var(--orange2)}.success{border-left-color:var(--green);background:var(--green2)}.danger{border-left-color:var(--red);background:#fff0f0}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.91em;background:#eef1f6;padding:.12em .35em;border-radius:5px;overflow-wrap:anywhere}pre{position:relative;background:var(--code);color:#e5edf7;padding:18px;border-radius:12px;overflow:auto;line-height:1.55;font-size:.9rem;margin:12px 0 18px}pre code{background:none;padding:0;color:inherit;font-size:inherit;white-space:pre}.label{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.step{display:flex;gap:13px;margin:18px 0}.num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-weight:800}.step-body{min-width:0;flex:1}.step-body h3{margin:2px 0 6px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:12px 0 18px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 12px}th{background:#f1f5f9;font-size:.9rem}.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:750;background:var(--green2);color:var(--green)}details{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:12px 15px}summary{cursor:pointer;font-weight:750}details[open] summary{margin-bottom:12px}.task{border:1px dashed #b6c2d4;border-radius:12px;padding:17px;margin:14px 0;background:#fbfcff}.task h4{margin:0 0 8px}.checklist label{display:flex;gap:10px;align-items:flex-start;margin:9px 0}.checklist input{margin-top:6px;accent-color:var(--green)}.mini{font-size:.9rem;color:var(--muted)}.footer{color:var(--muted);font-size:.9rem;text-align:center;padding:24px}.kbd{font-family:ui-monospace,monospace;background:#e8edf5;border:1px solid #d3dbe8;border-radius:5px;padding:1px 5px}.progress{height:6px;background:#e5eaf1;border-radius:99px;overflow:hidden;margin:14px 0}.progress span{display:block;width:25%;height:100%;background:#2d9b79}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.toc nav{columns:2}.outcomes{grid-template-columns:1fr}.hero{padding-top:38px}}
+@media print{body{background:white;font-size:11pt}.hero{padding:24px;background:#00684a!important;print-color-adjust:exact}.layout{display:block;padding:12px}.toc{display:none}.panel,section{box-shadow:none;break-inside:avoid}details{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}.footer{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Bases de données NoSQL · Travaux pratiques</div>
+    <h1>TP 1 — Premiers pas avec MongoDB</h1>
+    <p>Comprendre le modèle documentaire, installer les outils, se connecter à MongoDB et pratiquer les opérations CRUD sur une petite base de données de bibliothèque.</p>
+    <div class="chips"><span class="chip">Durée indicative : 2 h 30–3 h</span><span class="chip">Niveau : débutant</span><span class="chip">Outil principal : mongosh</span><span class="chip">Travail : individuel ou binôme</span></div>
+  </div>
+</header>
+<div class="layout">
+<aside class="toc">
+  <strong>Sommaire</strong>
+  <nav>
+    <a href="#objectifs">Objectifs et livrables</a>
+    <a href="#avant">0. Avant de commencer</a>
+    <a href="#concepts">1. Le modèle documentaire</a>
+    <a href="#installation">2. Installation et connexion</a>
+    <a href="#shell">3. Découvrir mongosh</a>
+    <a href="#base">4. Base, collection, documents</a>
+    <a href="#create">5. CREATE — insérer</a>
+    <a href="#read">6. READ — rechercher</a>
+    <a href="#update">7. UPDATE — modifier</a>
+    <a href="#delete">8. DELETE — supprimer</a>
+    <a href="#bilan">9. Bilan CRUD</a>
+    <a href="#exercices">10. Exercices autonomes</a>
+    <a href="#correction">Éléments de correction</a>
+    <a href="#depannage">Dépannage</a>
+    <a href="#ressources">Ressources</a>
+  </nav>
+</aside>
+<main>
+<section id="objectifs">
+  <h2>Objectifs pédagogiques</h2>
+  <p class="lead">À la fin de ce TP, vous devez être capable d’expliquer ce qu’est un document BSON, de naviguer dans <code>mongosh</code> et d’écrire des opérations CRUD simples sans copier mécaniquement les commandes.</p>
+  <div class="outcomes">
+    <div class="outcome"><b>Comprendre</b>Base de données, collection, document, champ et identifiant <code>_id</code>.</div>
+    <div class="outcome"><b>Installer / se connecter</b>Distinguer le serveur MongoDB, le shell <code>mongosh</code> et l’interface Compass.</div>
+    <div class="outcome"><b>Lire les données</b>Filtrer, projeter, trier et limiter les résultats.</div>
+    <div class="outcome"><b>Écrire les données</b>Insérer, modifier et supprimer un ou plusieurs documents.</div>
+  </div>
+  <h3>Livrables attendus</h3>
+  <ul><li>Un fichier texte contenant les commandes réalisées et les réponses aux questions.</li><li>Les résultats des exercices (copie de sortie ou capture d’écran si demandé par l’enseignant).</li><li>Une courte explication de la différence entre <code>updateOne()</code>, <code>updateMany()</code> et <code>replaceOne()</code>.</li></ul>
+  <div class="callout"><b>Convention.</b> Les commandes sont écrites pour <code>mongosh</code>. Exécutez-les une par une et observez les résultats. Les textes commençant par <code>//</code> sont des commentaires : ils ne sont pas exécutés.</div>
+</section>
+
+<section id="avant">
+  <h2>0. Avant de commencer</h2>
+  <p>Ce TP utilise un mini-catalogue de livres. Vous jouerez le rôle d’une personne qui gère les livres d’une bibliothèque universitaire.</p>
+  <p>Vous aurez besoin d’un ordinateur, d’un accès à Internet pour installer les outils, et d’un terminal. Aucune connaissance préalable de JavaScript n’est nécessaire, mais MongoDB Shell utilise une syntaxe proche de JavaScript.</p>
+  <div class="callout warning"><b>Important :</b> effectuez les suppressions uniquement dans la base de TP <code>bibliotheque_tp1</code>. N’exécutez jamais une commande destructive sur une base réelle ou partagée sans vérifier le filtre et la base active.</div>
+</section>
+
+<section id="concepts">
+  <h2>1. Le modèle documentaire MongoDB</h2>
+  <h3>1.1. De la table SQL au document</h3>
+  <p>Une base relationnelle organise généralement les données en tables, lignes et colonnes. MongoDB est une base orientée documents : les données sont regroupées en documents, stockés dans des collections.</p>
+  <div class="table-wrap"><table><thead><tr><th>Concept relationnel</th><th>Concept MongoDB</th><th>Rôle</th></tr></thead><tbody>
+    <tr><td>Base de données</td><td>Database</td><td>Contient les collections.</td></tr>
+    <tr><td>Table</td><td>Collection</td><td>Regroupe des documents de même domaine.</td></tr>
+    <tr><td>Ligne / enregistrement</td><td>Document</td><td>Décrit une occurrence, par exemple un livre.</td></tr>
+    <tr><td>Colonne</td><td>Champ (field)</td><td>Propriété telle que le titre ou l’année.</td></tr>
+  </tbody></table></div>
+  <h3>1.2. À quoi ressemble un document ?</h3>
+  <pre><code>{
+  "_id": ObjectId("..."),
+  "titre": "Le Petit Prince",
+  "auteur": "Antoine de Saint-Exupéry",
+  "annee": 1943,
+  "disponible": true,
+  "tags": ["conte", "classique"],
+  "editeur": {
+    "nom": "Gallimard",
+    "pays": "France"
+  }
+}</code></pre>
+  <ul>
+    <li>Les données sont organisées en paires <code>champ: valeur</code>.</li>
+    <li>Les valeurs peuvent être des chaînes, nombres, booléens, dates, tableaux ou sous-documents.</li>
+    <li><code>tags</code> est un tableau ; <code>editeur</code> est un sous-document.</li>
+    <li><code>_id</code> identifie de manière unique le document dans sa collection. Si on ne le fournit pas, MongoDB en génère généralement un de type <code>ObjectId</code>.</li>
+  </ul>
+  <h3>1.3. JSON et BSON : quelle différence ?</h3>
+  <p>JSON est un format textuel courant pour représenter des objets. MongoDB stocke les documents dans un format binaire appelé BSON. BSON reprend l’esprit de JSON et ajoute notamment des types comme <code>ObjectId</code> et <code>Date</code>.</p>
+  <div class="callout success"><b>À retenir :</b> un document n’est pas nécessairement limité à des champs simples. Il peut contenir des tableaux et des documents imbriqués. La modélisation de ces structures sera approfondie dans le TP 3.</div>
+  <div class="task"><h4>Question de compréhension 1</h4>
+    <p>Dans le document ci-dessus, identifiez : (a) l’identifiant, (b) un champ booléen, (c) un tableau, (d) un sous-document, (e) deux valeurs de type chaîne.</p>
+  </div>
+</section>
+
+<section id="installation">
+  <h2>2. Installer MongoDB et se connecter</h2>
+  <p>MongoDB comporte plusieurs outils distincts. Il faut les différencier avant de commencer.</p>
+  <div class="table-wrap"><table><thead><tr><th>Composant</th><th>À quoi sert-il ?</th></tr></thead><tbody>
+    <tr><td><code>mongod</code></td><td>Le serveur MongoDB : il stocke les données et traite les requêtes.</td></tr>
+    <tr><td><code>mongosh</code></td><td>Le shell en ligne de commande pour se connecter au serveur et exécuter des commandes.</td></tr>
+    <tr><td>MongoDB Compass</td><td>Une interface graphique pour explorer les bases, collections et documents.</td></tr>
+  </tbody></table></div>
+  <h3>2.1. Choisir un environnement</h3>
+  <p>Vous pouvez travailler avec une installation locale, MongoDB Atlas (service hébergé dans le cloud) ou l’environnement fourni par l’enseignant. Suivez la méthode retenue pour le cours.</p>
+  <div class="step"><div class="num">1</div><div class="step-body"><h3>Installation locale</h3>
+    <p>Consultez la page officielle adaptée à votre système, installez MongoDB Community Server, puis installez MongoDB Shell si celui-ci n’est pas inclus dans votre installation.</p>
+    <ul><li><a href="https://www.mongodb.com/try/download/community" target="_blank" rel="noopener">Télécharger MongoDB Community Server</a></li><li><a href="https://www.mongodb.com/try/download/shell" target="_blank" rel="noopener">Télécharger mongosh</a></li><li><a href="https://www.mongodb.com/try/download/compass" target="_blank" rel="noopener">Télécharger MongoDB Compass (facultatif)</a></li></ul>
+    <p>Après l’installation, démarrez le service MongoDB si votre système ne l’a pas démarré automatiquement. Ouvrez ensuite un terminal et vérifiez que le shell est disponible :</p>
+    <pre><code>mongosh --version</code></pre>
+    <p>Si une version s’affiche, lancez le shell :</p>
+    <pre><code>mongosh</code></pre>
+    <p>Avec une instance locale par défaut, la connexion utilise généralement <code>mongodb://127.0.0.1:27017</code>.</p>
+  </div></div>
+  <div class="step"><div class="num">2</div><div class="step-body"><h3>MongoDB Atlas (cloud)</h3>
+    <p>Créez un compte si nécessaire, démarrez un cluster selon les consignes du cours, créez un utilisateur de base de données et autorisez l’adresse IP de votre poste. Copiez ensuite la chaîne de connexion fournie par Atlas.</p>
+    <p>La chaîne ressemble à ceci (exemple fictif) :</p>
+    <pre><code>mongosh "mongodb+srv://cluster-exemple.example.mongodb.net/" --username monUtilisateur</code></pre>
+    <p>Remplacez les éléments d’exemple par les valeurs affichées dans votre compte. Ne publiez jamais votre mot de passe ni une chaîne de connexion contenant des identifiants.</p>
+    <p><a href="https://www.mongodb.com/fr-fr/resources/products/platform/atlas-setup-guide">Guide officiel de connexion à Atlas</a></p>
+  </div></div>
+  <h3>2.2. Vérifier la connexion</h3>
+  <p>Une fois dans <code>mongosh</code>, exécutez :</p>
+  <pre><code>db.runCommand({ ping: 1 })</code></pre>
+  <p>Une réponse contenant <code>ok: 1</code> indique que le serveur a répondu à la commande. Si vous êtes connecté à Atlas, vérifiez que vous utilisez bien la chaîne de connexion du cluster du cours.</p>
+  <div class="callout warning"><b>Ne confondez pas :</b> installer <code>mongosh</code> seul ne signifie pas qu’un serveur local est en cours d’exécution. Le shell est un client ; il doit se connecter à un serveur MongoDB accessible.</div>
+</section>
+
+<section id="shell">
+  <h2>3. Découvrir mongosh</h2>
+  <p>Le prompt peut ressembler à <code>test&gt;</code>. Il indique la base courante. Vous pouvez taper des commandes JavaScript et des méthodes MongoDB.</p>
+  <pre><code>// Afficher la base courante
+db
+
+// Lister les bases visibles
+show dbs
+
+// Afficher les collections de la base courante
+show collections
+
+// Obtenir de l'aide sur le shell
+help</code></pre>
+  <h3>3.1. Une commande, un résultat</h3>
+  <p>Exécutez les commandes individuellement. Une commande comme <code>show dbs</code> est une commande du shell ; une commande comme <code>db.livres.find()</code> est une méthode appliquée à une collection.</p>
+  <div class="task"><h4>Mini-exercice</h4><ol><li>Affichez la base courante.</li><li>Listez les bases visibles.</li><li>Expliquez pourquoi une base vide ou une collection vide peut ne pas apparaître dans les listes.</li></ol></div>
+</section>
+
+<section id="base">
+  <h2>4. Créer et sélectionner la base de TP</h2>
+  <p>Dans MongoDB, <code>use</code> sélectionne une base. La base et la collection sont effectivement créées lorsqu’une opération y stocke des données.</p>
+  <pre><code>use bibliotheque_tp1</code></pre>
+  <p>Vérifiez ensuite :</p>
+  <pre><code>db</code></pre>
+  <p>Le résultat doit indiquer <code>bibliotheque_tp1</code>.</p>
+  <p>Nous allons travailler dans la collection <code>livres</code>. La première insertion créera cette collection si elle n’existe pas.</p>
+  <div class="callout"><b>Convention de nommage :</b> choisissez des noms descriptifs et cohérents. Ici, <code>bibliotheque_tp1</code> est la base et <code>livres</code> est la collection.</div>
+</section>
+
+<section id="create">
+  <h2>5. CREATE — insérer des documents</h2>
+  <p>Les principales méthodes d’insertion sont <code>insertOne()</code> pour un document et <code>insertMany()</code> pour plusieurs documents.</p>
+  <h3>5.1. Insérer un document</h3>
+  <pre><code>db.livres.insertOne({
+  titre: "Le Petit Prince",
+  auteur: "Antoine de Saint-Exupéry",
+  annee: 1943,
+  genre: "conte",
+  disponible: true,
+  stock: 4
+})</code></pre>
+  <p>Observez le résultat. Il contient normalement <code>acknowledged: true</code> et un <code>insertedId</code>. Comme nous n’avons pas fourni <code>_id</code>, MongoDB en a généré un.</p>
+  <h3>5.2. Insérer plusieurs documents</h3>
+  <pre><code>db.livres.insertMany([
+  {
+    titre: "L'Étranger",
+    auteur: "Albert Camus",
+    annee: 1942,
+    genre: "roman",
+    disponible: true,
+    stock: 2
+  },
+  {
+    titre: "Les Misérables",
+    auteur: "Victor Hugo",
+    annee: 1862,
+    genre: "roman",
+    disponible: false,
+    stock: 0
+  },
+  {
+    titre: "Une si longue lettre",
+    auteur: "Mariama Bâ",
+    annee: 1979,
+    genre: "roman",
+    disponible: true,
+    stock: 3
+  },
+  {
+    titre: "Clean Code",
+    auteur: "Robert C. Martin",
+    annee: 2008,
+    genre: "informatique",
+    disponible: true,
+    stock: 5
+  }
+])</code></pre>
+  <p>Vous avez maintenant cinq livres. Si vous relancez le même bloc, vous ajouterez cinq nouveaux documents : MongoDB ne déduplique pas automatiquement les documents d’après leur titre.</p>
+  <h3>5.3. Comprendre la structure de la commande</h3>
+  <pre><code>db.livres.insertOne({ titre: "Exemple", stock: 1 })</code></pre>
+  <ul><li><code>db</code> représente la base courante.</li><li><code>livres</code> désigne la collection cible.</li><li><code>insertOne()</code> est la méthode d’insertion.</li><li>L’objet entre accolades est le document à enregistrer.</li></ul>
+  <div class="task"><h4>Vérification rapide</h4><p>Insérez un livre de votre choix avec les champs <code>titre</code>, <code>auteur</code>, <code>annee</code>, <code>genre</code>, <code>disponible</code> et <code>stock</code>. Affichez le résultat de la commande et repérez l’identifiant créé.</p></div>
+</section>
+
+<section id="read">
+  <h2>6. READ — rechercher des documents</h2>
+  <h3>6.1. Tout afficher avec find()</h3>
+  <pre><code>db.livres.find()</code></pre>
+  <p><code>find()</code> renvoie un curseur de résultats. Dans <code>mongosh</code>, les documents sont affichés de manière lisible. Pour une sortie plus facile à lire, vous pouvez utiliser :</p>
+  <pre><code>db.livres.find().pretty()</code></pre>
+  <p><code>pretty()</code> améliore la présentation ; il ne change pas les données ni le filtre.</p>
+  <h3>6.2. Filtrer avec un document de critères</h3>
+  <p>Le premier argument de <code>find()</code> est un filtre. Les champs du filtre sont combinés avec un ET logique implicite.</p>
+  <pre><code>// Livres de genre "roman"
+db.livres.find({ genre: "roman" })
+
+// Livres publiés après 1950
+db.livres.find({ annee: { $gt: 1950 } })
+
+// Livres disponibles ayant au moins 3 exemplaires
+db.livres.find({
+  disponible: true,
+  stock: { $gte: 3 }
+})</code></pre>
+  <div class="table-wrap"><table><thead><tr><th>Opérateur</th><th>Signification</th><th>Exemple</th></tr></thead><tbody>
+    <tr><td><code>$gt</code></td><td>strictement supérieur à</td><td><code>{annee: {$gt: 2000}}</code></td></tr>
+    <tr><td><code>$gte</code></td><td>supérieur ou égal à</td><td><code>{stock: {$gte: 2}}</code></td></tr>
+    <tr><td><code>$lt</code></td><td>strictement inférieur à</td><td><code>{annee: {$lt: 1950}}</code></td></tr>
+    <tr><td><code>$lte</code></td><td>inférieur ou égal à</td><td><code>{stock: {$lte: 2}}</code></td></tr>
+    <tr><td><code>$ne</code></td><td>différent de</td><td><code>{genre: {$ne: "roman"}}</code></td></tr>
+    <tr><td><code>$in</code></td><td>valeur présente dans une liste</td><td><code>{genre: {$in: ["roman","conte"]}}</code></td></tr>
+  </tbody></table></div>
+  <h3>6.3. Utiliser OR et AND</h3>
+  <pre><code>// Genre roman OU conte
+db.livres.find({
+  $or: [
+    { genre: "roman" },
+    { genre: "conte" }
+  ]
+})
+
+// Année >= 2000 ET livre disponible
+db.livres.find({
+  annee: { $gte: 2000 },
+  disponible: true
+})</code></pre>
+  <p>Plusieurs champs ordinaires dans un même filtre impliquent un ET. Utilisez <code>$or</code> lorsqu’au moins une des conditions doit être vraie.</p>
+  <h3>6.4. Projection : choisir les champs affichés</h3>
+  <p>Le deuxième argument de <code>find()</code> est la projection. <code>1</code> inclut un champ et <code>0</code> l’exclut. En règle générale, ne mélangez pas inclusion et exclusion dans la même projection, sauf pour exclure <code>_id</code>.</p>
+  <pre><code>// Afficher uniquement le titre et l'auteur, sans _id
+db.livres.find(
+  {},
+  { titre: 1, auteur: 1, _id: 0 }
+)
+
+// Exclure seulement le champ auteur
+db.livres.find(
+  {},
+  { auteur: 0 }
+)</code></pre>
+  <h3>6.5. Trier et limiter</h3>
+  <pre><code>// Trier par année croissante
+db.livres.find().sort({ annee: 1 })
+
+// Trier par année décroissante
+db.livres.find().sort({ annee: -1 })
+
+// Afficher les deux premiers résultats
+db.livres.find().limit(2)
+
+// Combiner tri et limite
+db.livres.find().sort({ annee: -1 }).limit(3)</code></pre>
+  <p>Dans <code>sort()</code>, <code>1</code> signifie croissant et <code>-1</code> décroissant. Sans tri explicite, ne supposez pas que l’ordre d’affichage est un ordre métier stable.</p>
+  <div class="task"><h4>À vous de jouer</h4><ol><li>Retrouvez tous les livres dont le stock est égal à zéro.</li><li>Affichez uniquement les titres et les années des livres de genre « roman ».</li><li>Affichez les trois livres les plus récents.</li><li>Retrouvez les livres publiés entre 1940 et 2000 inclus.</li></ol></div>
+</section>
+
+<section id="update">
+  <h2>7. UPDATE — modifier des documents</h2>
+  <p>Une mise à jour se compose généralement d’un filtre (quels documents ?) et d’un document d’opérateurs (quelles modifications ?). Vérifiez toujours le filtre avec un <code>find()</code> avant de modifier des données.</p>
+  <h3>7.1. Modifier un seul document avec updateOne()</h3>
+  <pre><code>// Vérifier d'abord le document cible
+db.livres.find({ titre: "Clean Code" })
+
+// Modifier le stock
+db.livres.updateOne(
+  { titre: "Clean Code" },
+  { $set: { stock: 7 } }
+)</code></pre>
+  <p><code>$set</code> ajoute un champ s’il n’existe pas ou remplace sa valeur s’il existe déjà. <code>updateOne()</code> modifie au plus un document correspondant au filtre.</p>
+  <h3>7.2. Modifier plusieurs documents avec updateMany()</h3>
+  <pre><code>// Marquer tous les livres avec un stock nul comme indisponibles
+db.livres.updateMany(
+  { stock: 0 },
+  { $set: { disponible: false } }
+)</code></pre>
+  <p>Si plusieurs documents correspondent, ils seront tous modifiés. Contrôlez le nombre de documents modifiés dans le résultat, puis vérifiez avec <code>find()</code>.</p>
+  <h3>7.3. Autres opérateurs de mise à jour utiles</h3>
+  <pre><code>// Ajouter 1 au stock
+db.livres.updateOne(
+  { titre: "Clean Code" },
+  { $inc: { stock: 1 } }
+)
+
+// Ajouter un champ "langue"
+db.livres.updateOne(
+  { titre: "Clean Code" },
+  { $set: { langue: "anglais" } }
+)
+
+// Supprimer un champ
+db.livres.updateOne(
+  { titre: "Clean Code" },
+  { $unset: { langue: "" } }
+)</code></pre>
+  <p><code>$inc</code> incrémente un nombre ; <code>$unset</code> supprime un champ. Ces opérateurs modifient des parties du document sans réécrire les autres champs.</p>
+  <h3>7.4. updateOne() ou replaceOne() ?</h3>
+  <pre><code>// Mise à jour partielle : les autres champs sont conservés
+db.livres.updateOne(
+  { titre: "Le Petit Prince" },
+  { $set: { disponible: false } }
+)
+
+// Remplacement : le document est remplacé par les champs fournis
+// (sauf l'identité conservée par MongoDB)
+db.livres.replaceOne(
+  { titre: "Le Petit Prince" },
+  {
+    titre: "Le Petit Prince",
+    auteur: "Antoine de Saint-Exupéry",
+    annee: 1943,
+    genre: "conte",
+    disponible: true,
+    stock: 4
+  }
+)</code></pre>
+  <div class="callout warning"><b>Piège classique :</b> avec <code>replaceOne()</code>, les champs absents du document de remplacement disparaissent. Pour changer un champ isolé, utilisez généralement <code>updateOne()</code> avec <code>$set</code>.</div>
+  <h3>7.5. L’option upsert</h3>
+  <p><code>upsert: true</code> signifie : mettre à jour un document correspondant, ou en créer un si aucun document ne correspond.</p>
+  <pre><code>db.livres.updateOne(
+  { titre: "MongoDB pour débutants" },
+  {
+    $set: {
+      auteur: "Équipe pédagogique",
+      annee: 2026,
+      genre: "informatique",
+      disponible: true,
+      stock: 2
+    }
+  },
+  { upsert: true }
+)</code></pre>
+  <p>Utilisez l’upsert uniquement lorsque cette logique est souhaitée : une faute dans le filtre peut créer un document inattendu.</p>
+</section>
+
+<section id="delete">
+  <h2>8. DELETE — supprimer des documents</h2>
+  <h3>8.1. Supprimer un document</h3>
+  <pre><code>// Vérifier la cible
+db.livres.find({ titre: "MongoDB pour débutants" })
+
+// Supprimer au plus un document correspondant
+db.livres.deleteOne({ titre: "MongoDB pour débutants" })</code></pre>
+  <h3>8.2. Supprimer plusieurs documents</h3>
+  <pre><code>// Exemple : supprimer les documents de test avec stock nul
+db.livres.deleteMany({ stock: 0 })</code></pre>
+  <div class="callout danger"><b>Commande à risque :</b> <code>db.livres.deleteMany({})</code> supprime tous les documents de la collection <code>livres</code>. Un filtre vide <code>{}</code> correspond à tous les documents. Ne l’exécutez pas dans ce TP, sauf si l’enseignant vous le demande explicitement dans un environnement jetable.</div>
+  <h3>8.3. Une méthode de travail sûre</h3>
+  <ol><li>Affichez la base active avec <code>db</code>.</li><li>Vérifiez les documents ciblés avec <code>find(filtre)</code>.</li><li>Exécutez l’opération de suppression avec le même filtre.</li><li>Relancez <code>find(filtre)</code> pour vérifier le résultat.</li></ol>
+</section>
+
+<section id="bilan">
+  <h2>9. Bilan des opérations CRUD</h2>
+  <div class="table-wrap"><table><thead><tr><th>Action</th><th>Méthode</th><th>Exemple</th></tr></thead><tbody>
+    <tr><td><span class="badge">Create</span> Créer</td><td><code>insertOne()</code> / <code>insertMany()</code></td><td><code>db.livres.insertOne({titre:"Exemple"})</code></td></tr>
+    <tr><td><span class="badge">Read</span> Lire</td><td><code>find()</code> / <code>findOne()</code></td><td><code>db.livres.find({genre:"roman"})</code></td></tr>
+    <tr><td><span class="badge">Update</span> Modifier</td><td><code>updateOne()</code> / <code>updateMany()</code></td><td><code>db.livres.updateOne({titre:"Exemple"}, {$set:{stock:2}})</code></td></tr>
+    <tr><td><span class="badge">Delete</span> Supprimer</td><td><code>deleteOne()</code> / <code>deleteMany()</code></td><td><code>db.livres.deleteOne({titre:"Exemple"})</code></td></tr>
+  </tbody></table></div>
+  <p>Une opération d’écriture vise une collection. MongoDB garantit l’atomicité au niveau d’un document pour ces opérations courantes : une modification d’un document est appliquée intégralement ou pas du tout. Les opérations multi-documents ne sont pas, par défaut, une transaction atomique unique.</p>
+</section>
+
+<section id="exercices">
+  <h2>10. Exercices autonomes</h2>
+  <p>Réalisez les exercices sans consulter immédiatement la correction. Pour chaque requête, écrivez une phrase expliquant ce qu’elle fait et vérifiez le résultat dans MongoDB.</p>
+  <div class="task"><h4>Exercice 1 — Lire et interpréter</h4>
+    <ol><li>Affichez tous les livres.</li><li>Affichez les livres écrits par Victor Hugo.</li><li>Affichez les livres publiés avant 1950.</li><li>Affichez les livres disponibles avec un stock strictement supérieur à 2.</li><li>Affichez seulement le titre et l’auteur, sans l’identifiant.</li></ol>
+  </div>
+  <div class="task"><h4>Exercice 2 — Combiner des conditions</h4>
+    <ol><li>Retrouvez les livres de genre « roman » publiés après 1950.</li><li>Retrouvez les livres dont le genre est « conte » ou « informatique ».</li><li>Retrouvez les livres publiés entre 1940 et 1980 inclus.</li><li>Affichez les deux livres les plus anciens.</li></ol>
+  </div>
+  <div class="task"><h4>Exercice 3 — Mettre à jour</h4>
+    <ol><li>Augmentez de 2 le stock de « Une si longue lettre ».</li><li>Ajoutez le champ <code>langue: "français"</code> aux documents écrits par Albert Camus.</li><li>Marquez comme indisponibles tous les livres dont le stock vaut 0.</li><li>Expliquez pourquoi <code>$inc</code> est plus adapté que de réécrire manuellement le stock lorsqu’on veut l’incrémenter.</li></ol>
+  </div>
+  <div class="task"><h4>Exercice 4 — Supprimer sans risque</h4>
+    <ol><li>Insérez un document de test dont le titre est « Livre temporaire ».</li><li>Retrouvez ce document avec <code>find()</code>.</li><li>Supprimez uniquement ce document.</li><li>Vérifiez qu’il n’existe plus.</li><li>Expliquez la différence entre <code>deleteOne({titre:"Livre temporaire"})</code> et <code>deleteMany({})</code>.</li></ol>
+  </div>
+  <div class="task"><h4>Exercice 5 — Défi de synthèse</h4>
+    <p>La bibliothèque veut obtenir une liste des livres disponibles, du plus récent au plus ancien, affichant uniquement le titre, l’auteur et l’année. Limitez le résultat à trois livres.</p>
+    <p><b>À rendre :</b> une seule requête chaînant filtre, projection, tri et limite, puis une phrase qui explique chaque partie.</p>
+  </div>
+  <h3>Auto-évaluation</h3>
+  <div class="checklist">
+    <label><input type="checkbox"> Je sais expliquer la différence entre base, collection et document.</label>
+    <label><input type="checkbox"> Je sais insérer un document et repérer son <code>_id</code>.</label>
+    <label><input type="checkbox"> Je sais construire un filtre avec un opérateur de comparaison.</label>
+    <label><input type="checkbox"> Je sais utiliser une projection, un tri et une limite.</label>
+    <label><input type="checkbox"> Je sais modifier un champ sans remplacer tout le document.</label>
+    <label><input type="checkbox"> Je sais vérifier un filtre avant de supprimer des données.</label>
+  </div>
+</section>
+
+
+
+<section id="depannage">
+  <h2>Dépannage : problèmes fréquents</h2>
+  <details><summary>« mongosh: command not found » ou commande inconnue</summary>
+    <p>Le shell n’est pas installé ou son dossier n’est pas dans le <code>PATH</code>. Vérifiez l’installation officielle de MongoDB Shell et rouvrez le terminal après une modification du PATH.</p>
+  </details>
+  <details><summary>Connexion refusée sur localhost</summary>
+    <p>Le shell est installé mais le serveur local peut être arrêté, utiliser un autre port ou ne pas être installé. Démarrez le service MongoDB ou utilisez la chaîne de connexion fournie par votre enseignant.</p>
+  </details>
+  <details><summary>Atlas affiche une erreur d’authentification ou de réseau</summary>
+    <p>Vérifiez l’utilisateur de base de données (différent du compte de connexion au site), le mot de passe, l’autorisation IP et la chaîne de connexion. Ne partagez pas vos identifiants dans un dépôt GitHub.</p>
+  </details>
+  <details><summary>La collection n’apparaît pas avec show collections</summary>
+    <p>Vérifiez la base courante avec <code>db</code>. Une collection est normalement créée lors de la première insertion. Assurez-vous que l’insertion a réussi et que vous n’êtes pas dans une autre base.</p>
+  </details>
+  <details><summary>Une commande a ajouté des doublons</summary>
+    <p><code>insertMany()</code> insère à nouveau les documents lorsque vous relancez le bloc. Pour refaire le TP, utilisez une base de test propre ou supprimez explicitement les seuls documents que vous avez créés, après vérification.</p>
+  </details>
+</section>
+
+<section id="ressources">
+  <h2>Ressources pour aller plus loin</h2>
+  <ul>
+    <li><a href="https://www.mongodb.com/docs/mongodb-shell/" target="_blank" rel="noopener">Documentation officielle — MongoDB Shell (mongosh)</a></li>
+    <li><a href="https://www.mongodb.com/docs/manual/crud/" target="_blank" rel="noopener">Documentation officielle — opérations CRUD</a></li>
+    <li><a href="https://www.mongodb.com/docs/manual/tutorial/query-documents/" target="_blank" rel="noopener">Documentation officielle — interroger des documents</a></li>
+    <li><a href="https://learn.mongodb.com/courses/crud-operations-in-mongodb/" target="_blank" rel="noopener">MongoDB University — CRUD Operations (cours gratuit)</a></li>
+    <li><a href="https://learn.mongodb.com/courses/mongodb-crud-operations-insert-and-find-documents" target="_blank" rel="noopener">MongoDB University — Insert and Find Documents</a></li>
+    <li><a href="https://learn.mongodb.com/courses/mongodb-crud-operations-replace-and-delete-documents" target="_blank" rel="noopener">MongoDB University — Replace and Delete Documents</a></li>
+ 
+  </ul>
+  <div class="callout success"><b>Transition vers le TP 2 :</b> vous savez maintenant sélectionner et modifier des documents. Le prochain TP pourra introduire les pipelines d’agrégation : <code>$match</code>, <code>$group</code>, <code>$project</code>, <code>$sort</code> et <code>$unwind</code>.</div>
+</section>
+<div class="footer">TP 1 — Premiers pas avec MongoDB · Support pédagogique autonome · Vérifiez toujours la base active avant une opération destructive.</div>
+</main>
+</div>
+</body>
+</html>
